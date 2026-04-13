@@ -1,0 +1,22 @@
+{
+  "name": "CaptivePortal",
+  "version": "1.0.0",
+  "description": "Captive Portal Library for Arduino",
+  "keywords": "captive,portal",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cotechworks/CaptivePortal.git"
+  },
+  "authors": [
+    {
+      "name": "Koki Kokubo",
+      "email": "cotechworks63@gmail.com",
+      "url": "https://github.com/cotechworks"
+    }
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/cotechworks/CaptivePortal",
+  "dependencies": {},
+  "frameworks": "arduino",
+  "platforms": "*"
+}
