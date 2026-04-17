@@ -1,13 +1,13 @@
 #include "CaptivePortal.h"
 
 // コンストラクタで server をポート80で初期化。SSID/パスワードを保存。
-CaptivePortal::CaptivePortal( const String &ssid, const String &password ) : server( 80 )
+CaptivePortal::CaptivePortal( const String& ssid, const String& password ) : server( 80 )
 {
   _ssid = ssid;
   _password = password;
 }
 
-CaptivePortal::CaptivePortal( const String &ssid ) : server( 80 )
+CaptivePortal::CaptivePortal( const String& ssid ) : server( 80 )
 {
   _ssid = ssid;
   _password = "";
@@ -36,8 +36,32 @@ void CaptivePortal::handleRedirect()
 // All not found page in " http://192.168.46.1/ " domain.
 void CaptivePortal::handleNotFound()
 {
-  String redirectPage = "http://" + WiFi.localIP().toString() + "/redirect";
-  server.sendHeader( "Location", redirectPage );
+  // String redirectPage = "http://" + WiFi.localIP().toString() + "/redirect";
+
+  // 詳細ログを出力して、どのURI/クライアントからのリクエストか追跡しやすくする
+  Serial.print( "NotFound request: " );
+  Serial.println( server.uri() );
+  Serial.print( "Client IP: " );
+  Serial.println( server.client().remoteIP().toString() );
+  Serial.print( "Host header: " );
+  Serial.println( server.hostHeader() );
+  Serial.print( "Method (numeric): " );
+  Serial.println( (int)server.method() );
+  // クエリ/POST引数があれば表示
+  int argcnt = server.args();
+  if( argcnt > 0 ) {
+    Serial.print( "Args(" );
+    Serial.print( argcnt );
+    Serial.println( "):" );
+    for( int i = 0; i < argcnt; i++ ) {
+      Serial.print( "  " );
+      Serial.print( server.argName( i ) );
+      Serial.print( ": " );
+      Serial.println( server.arg( i ) );
+    }
+  }
+
+  server.sendHeader( "Location", "/" );
   server.sendHeader( "Cache-Control", "no-cache, no-store, must-revalidate" );
   server.sendHeader( "Pragma", "no-cache" );
   server.sendHeader( "Expires", "-1" );
@@ -46,7 +70,7 @@ void CaptivePortal::handleNotFound()
 }
 
 // Wi-FiのセットアップとWebサーバーのルーティング設定
-void CaptivePortal::init( const String &html )
+void CaptivePortal::init( const String& html )
 {
   WiFi.mode( WIFI_AP );
   IPAddress ipAdr = IPAddress( 192, 168, 46, 1 );
