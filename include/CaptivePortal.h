@@ -12,20 +12,27 @@
 
 const byte DNS_PORT = 53;
 
+typedef enum response_type {
+  RESPONSE_OK = 200,
+  RESPONSE_BAD_REQUEST = 400,
+  RESPONSE_INTERNAL_SERVER_ERROR = 500
+} ResponseType;
+
 class CaptivePortal
 {
-public:
-  CaptivePortal( const String &ssid, const String &password );
-  CaptivePortal( const String &ssid );
+ public:
+  CaptivePortal( const String& ssid, const String& password );
+  CaptivePortal( const String& ssid );
   void handleRoot( String html = "このページはルートです。\r\n" );
   void handleRedirect();
   void handleNotFound();
-  void init( const String &html );
+  void init( const String& html );
   void begin();
   void loop();
+  void sendResponseJson( ResponseType responseType, const String& json );
   WebServer server;
 
-private:
+ private:
   DNSServer _dnsServer;
   String _ssid;
   String _password;

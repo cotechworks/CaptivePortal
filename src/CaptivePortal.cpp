@@ -99,3 +99,28 @@ void CaptivePortal::loop()
   _dnsServer.processNextRequest();
   server.handleClient();
 }
+
+void CaptivePortal::sendResponseJson( ResponseType responseType, const String& json )
+{
+  // 200応答なのにJSON本文が空の場合は異常とみなし、500エラーに差し替える
+  if( responseType == RESPONSE_OK && json.length() == 0 ) {
+    Serial.println( "sendResponseJson: empty JSON body for RESPONSE_OK, falling back to 500." );
+    server.send( (int)RESPONSE_INTERNAL_SERVER_ERROR, "application/json",
+                 "{\"error\":\"empty response body\"}" );
+    return;
+  }
+
+  // JSONとしてパース可能かどうかを簡易チェック（先頭が '{' か '[' であること）
+  if( json.length() > 0 ) {
+    char firstChar = json[0];
+    if( firstChar != '{' && firstChar != '[' ) {
+      Serial.print( "sendResponseJson: invalid JSON body: " );
+      Serial.println( json );
+      server.send( (int)RESPONSE_INTERNAL_SERVER_ERROR, "application/json",
+                   "{\"error\":\"invalid response body\"}" );
+      return;
+    }
+  }
+
+  server.send( (int)responseType, "application/json", json );
+}
